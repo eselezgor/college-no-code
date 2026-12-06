@@ -335,7 +335,9 @@ function setTab(t) {
 async function connect() {
   var cfg = window.APP_CONFIG || {};
   if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase) {
-    showBanner('Нет подключения к базе: заполните config.js (см. README).');
+    showBanner(!window.supabase
+      ? 'Не загрузилась библиотека Supabase. Проверьте интернет и обновите страницу.'
+      : 'Нет подключения к базе: заполните config.js (см. README).');
     $('#role').textContent = 'Нет подключения';
     return false;
   }
