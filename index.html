@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трекер микроэлементов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Трекер микроэлементов</h1>
+      <p>Витамин D, B12, железо, кальций и магний за день</p>
+    </div>
+    <span class="role" id="role">Подключаемся…</span>
+  </header>
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <div class="tabs" role="tablist" aria-label="Разделы">
+    <button class="tab" role="tab" id="tab-log" aria-selected="true" aria-controls="view-log" type="button">Журнал дня</button>
+    <button class="tab" role="tab" id="tab-metrics" aria-selected="false" aria-controls="view-metrics" type="button">Панель метрик</button>
+  </div>
+
+  <main id="view-log" role="tabpanel" aria-labelledby="tab-log">
+    <section class="card" aria-labelledby="h-day">
+      <h2 id="h-day">Итоги дня</h2>
+      <div class="dayrow">
+        <div class="field"><label for="day">Дата</label><input type="date" id="day"></div>
+      </div>
+      <div id="summary"></div>
+      <p class="note">Считается только то, что вы внесли. Пустое поле значит «нет данных», а не ноль. Нормы взяты из Daily Value (NIH). Это ориентир, а не медицинский совет. Верхние безопасные пределы приложение не проверяет.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-add">
+      <h2 id="h-add">Добавить приём пищи</h2>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="name">Блюдо или продукт</label>
+          <input type="text" id="name" maxlength="80" autocomplete="off" aria-describedby="e-name">
+          <p class="err" id="e-name"></p>
+        </div>
+        <div class="grid5" id="nutfields"></div>
+        <p class="err" id="e-nut"></p>
+        <label class="checkrow"><input type="checkbox" id="demo" checked><span><b>Учебная запись.</b> Тестовые данные. Снимите галочку для фактического приёма пищи. На панели метрик их можно смотреть отдельно.</span></label>
+        <div class="btns">
+          <button class="btn" type="submit" id="save">Сохранить</button>
+          <button class="btn ghost" type="button" id="ex-milk">Пример: молоко</button>
+          <button class="btn ghost" type="button" id="ex-beef">Пример: говяжий фарш</button>
+        </div>
+        <p class="formmsg" id="formmsg" role="status" aria-live="polite"></p>
+      </form>
+      <details class="src"><summary>Откуда значения в примерах</summary>
+        <p>Молоко, 1 стакан: B12 1,3 мкг и кальций около 300 мг (NIH ODS), витамин D около 3 мкг для обогащённого молока США. Говяжий фарш, 85 г: B12 2,4 мкг. Нормы: D 20 мкг, B12 2,4 мкг, железо 18 мг, кальций 1300 мг, магний 420 мг.</p>
+        <p><a href="https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/">Витамин D</a> · <a href="https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/">Витамин B12</a> · <a href="https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/">Железо</a> · <a href="https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/">Кальций</a> · <a href="https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/">Магний</a></p>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="h-list">
+      <h2 id="h-list">Записи за день</h2>
+      <div id="meals"><p class="note">Загружаем…</p></div>
+    </section>
+    <label class="sim"><input type="checkbox" id="simfail"> Имитировать сбой сохранения (для проверки)</label>
+  </main>
+
+  <main id="view-metrics" role="tabpanel" aria-labelledby="tab-metrics" hidden>
+    <div class="scope" role="radiogroup" aria-label="Какие записи считать">
+      <label><input type="radio" name="scope" value="all" checked><span>Все</span></label>
+      <label><input type="radio" name="scope" value="real"><span>Только фактические</span></label>
+      <label><input type="radio" name="scope" value="demo"><span>Только учебные</span></label>
+    </div>
+    <div id="metrics-status" class="note" role="status"></div>
+    <div class="tiles" id="tiles"></div>
+    <section class="card" aria-labelledby="h-chart">
+      <h2 id="h-chart">Сохранённые записи по дням</h2>
+      <div id="chart"></div>
+    </section>
+    <section class="card" aria-labelledby="h-recon">
+      <h2 id="h-recon">Сверка с исходными записями</h2>
+      <div class="recon" id="recon"></div>
+    </section>
+    <section class="card" aria-labelledby="h-ev">
+      <h2 id="h-ev">Последние события</h2>
+      <div class="tablewrap" id="events"></div>
+      <p class="note">Пользователи обезличены. Журналы приёмов пищи приватны и в панель не попадают.</p>
+    </section>
+  </main>
+</div>
+
+<div id="overlay" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="dlg-title" class="dialog">
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-text"></p>
+    <div class="btns end">
+      <button class="btn ghost" type="button" id="dlg-no">Отмена</button>
+      <button class="btn" type="button" id="dlg-yes">Да</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
