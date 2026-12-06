@@ -298,7 +298,7 @@ async function onSubmit(ev) {
     say(evOk ? 'Сохранено: ' + v.name + '.' : 'Запись сохранена, но событие для панели метрик записать не удалось.', evOk ? 'ok' : 'bad');
     loadEvents().then(renderMetrics, function () {});
   } catch (e) {
-    say('Не удалось сохранить. Данные остались в форме, нажмите «Сохранить» ещё раз' + (e && e.message === 'simulated' ? ' (включена имитация сбоя).' : '.'), 'bad');
+    say('Не удалось сохранить. Данные остались в форме, нажмите «Сохранить» ещё раз' + (e && e.message === 'simulated' ? ' (включена имитация сбоя).' : '.' + (e && e.message ? ' Причина: ' + e.message : '')), 'bad');
   } finally {
     S.saving = false; $('#save').disabled = false; $('#save').textContent = 'Сохранить';
     renderAll();
@@ -368,7 +368,7 @@ async function init() {
   try { connected = await connect(); }
   catch (e) {
     S.failed = true; S.sb = null;
-    showBanner('Не удалось войти в базу. В Supabase должен быть включён вход Anonymous (Authentication → Sign In / Providers).');
+    showBanner('Не удалось войти в базу. В Supabase должен быть включён вход Anonymous (Authentication → Sign In / Providers).' + (e && e.message ? ' Причина: ' + e.message : ''));
     $('#role').textContent = 'Нет подключения';
   }
   if (!connected) { renderAll(); return; }
