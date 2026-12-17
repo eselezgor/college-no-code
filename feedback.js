@@ -135,11 +135,9 @@ async function submit(key, category, body, testFail) {
     var r = res.data;
     if (r.duplicate && r.status === 'created') {
       say('Такой отзыв уже отправлен: это задача #' + r.issue_number + '.', 'ok');
-    } else if (r.duplicate && r.status === 'queued') {
-      say('Такой отзыв уже отправляется. Подождите несколько секунд.', 'ok');
     } else {
       await loadRows();
-      var done = await poll(r.id);
+      var done = r.status === 'queued' ? await poll(r.id) : r;
       if (!done) say('GitHub пока не ответил. Обновите страницу через минуту.', 'bad');
       else if (done.status === 'created') say('Готово: создана задача #' + done.issue_number + '.', 'ok');
       else say('Не удалось создать задачу. Причина: ' + (done.error || 'неизвестна') + '. Отзыв сохранён, его можно отправить повторно.', 'bad');
@@ -178,6 +176,15 @@ async function init() {
   try {
     await connect();
     await loadRows();
+    // Отзывы, которые остались в очереди после закрытия страницы, дозаписываем по ответу GitHub.
+    var pending = rows.filter(function (r) { return r.status === 'queued'; });
+    if (pending.length) {
+      for (var i = 0; i < pending.length; i++) {
+        var st = await sb.rpc('feedback_status', { p_id: pending[i].id });
+        if (st.error) throw st.error;
+      }
+      await loadRows();
+    }
   } catch (e) {
     say('Обратная связь недоступна. Причина: ' + (e && e.message ? e.message : 'неизвестна') + '.', 'bad');
     $('#fb-send').disabled = true;
